@@ -1,1 +1,270 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Europa-Hauptstädte Quiz</title>
+<style>
+* {
+  box-sizing: border-box;
+}
 
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #6ec6ff, #81c784);
+  min-height: 100vh;
+  color: #333;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  background: #ffffffee;
+  padding: 15px;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: bold;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  z-index: 10;
+}
+
+.container {
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 15px;
+}
+
+.card {
+  background: white;
+  border-radius: 20px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.question {
+  font-size: 1.25rem;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.answers {
+  display: grid;
+  gap: 12px;
+}
+
+button.answer-btn {
+  padding: 18px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 14px;
+  background: #e3f2fd;
+  cursor: pointer;
+  transition: 0.2s;
+  min-height: 64px;
+}
+
+button.answer-btn:hover {
+  transform: scale(1.02);
+}
+
+button.correct {
+  background: #4caf50 !important;
+  color: white;
+}
+
+button.wrong {
+  background: #f44336 !important;
+  color: white;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+.feedback {
+  margin-top: 15px;
+  font-weight: bold;
+  min-height: 24px;
+  text-align: center;
+}
+
+.hidden {
+  display: none;
+}
+
+#finish {
+  text-align: center;
+}
+
+#finish h2 {
+  color: #2e7d32;
+  font-size: 2rem;
+}
+
+.confetti {
+  position: fixed;
+  top: -10px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  animation: fall linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .question {
+    font-size: 1.1rem;
+  }
+
+  button.answer-btn {
+    font-size: 1rem;
+    padding: 20px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  ⭐ Punkte: <span id="score">0</span> / 5
+</div>
+
+<div class="container" id="quiz"></div>
+
+<div id="finish" class="card hidden">
+  <h2>🎉 Super gemacht! 🎉</h2>
+  <p id="result"></p>
+</div>
+
+<script>
+const questions = [
+  {
+    question: "Was ist die Hauptstadt von Frankreich?",
+    answers: ["Madrid", "Paris", "Rom", "Berlin"],
+    correct: 1
+  },
+  {
+    question: "Was ist die Hauptstadt von Italien?",
+    answers: ["Rom", "Wien", "Athen", "Prag"],
+    correct: 0
+  },
+  {
+    question: "Was ist die Hauptstadt von Spanien?",
+    answers: ["Lissabon", "Madrid", "Paris", "Dublin"],
+    correct: 1
+  },
+  {
+    question: "Was ist die Hauptstadt von Österreich?",
+    answers: ["Bern", "Brüssel", "Wien", "Budapest"],
+    correct: 2
+  },
+  {
+    question: "Was ist die Hauptstadt von Griechenland?",
+    answers: ["Athen", "Sofia", "Oslo", "Helsinki"],
+    correct: 0
+  }
+];
+
+let score = 0;
+
+const quiz = document.getElementById("quiz");
+
+questions.forEach((q, index) => {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  card.innerHTML = `
+    <div class="question">${index + 1}. ${q.question}</div>
+    <div class="answers"></div>
+    <div class="feedback"></div>
+  `;
+
+  const answersDiv = card.querySelector(".answers");
+  const feedback = card.querySelector(".feedback");
+
+  q.answers.forEach((answer, i) => {
+    const btn = document.createElement("button");
+    btn.className = "answer-btn";
+    btn.textContent = answer;
+
+    btn.addEventListener("click", () => {
+      if (answersDiv.dataset.done) return;
+
+      answersDiv.dataset.done = true;
+
+      const buttons = answersDiv.querySelectorAll("button");
+
+      buttons.forEach((b, idx) => {
+        b.disabled = true;
+
+        if (idx === q.correct) {
+          b.classList.add("correct");
+        }
+      });
+
+      if (i === q.correct) {
+        btn.classList.add("correct");
+        feedback.textContent = "✅ Richtig!";
+        feedback.style.color = "#2e7d32";
+        score++;
+        document.getElementById("score").textContent = score;
+      } else {
+        btn.classList.add("wrong");
+        feedback.textContent = "❌ Leider falsch!";
+        feedback.style.color = "#c62828";
+      }
+
+      checkFinished();
+    });
+
+    answersDiv.appendChild(btn);
+  });
+
+  quiz.appendChild(card);
+});
+
+function checkFinished() {
+  const finished = document.querySelectorAll("[data-done]").length;
+
+  if (finished === questions.length) {
+    document.getElementById("finish").classList.remove("hidden");
+    document.getElementById("result").textContent =
+      `Du hast ${score} von ${questions.length} Punkten erreicht!`;
+
+    launchConfetti();
+  }
+}
+
+function launchConfetti() {
+  const colors = [
+    "#ff5252",
+    "#ffeb3b",
+    "#42a5f5",
+    "#66bb6a",
+    "#ab47bc",
+    "#ff9800"
+  ];
+
+  for (let i = 0; i < 120; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = (Math.random() * 3 + 2) + "s";
+    document.body.appendChild(c);
+
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+</script>
+
+</body>
+</html>
